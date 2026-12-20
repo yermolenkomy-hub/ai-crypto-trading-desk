@@ -100,7 +100,10 @@ try:
                      if s.get("contractType") == "PERPETUAL"
                      and s.get("quoteAsset") == "USDT"
                      and s.get("status") == "TRADING"}
-    tickers = get_json("/fapi/v1/ticker/24hr")
+    tickers = [
+    get_json("/fapi/v1/ticker/24hr", {"symbol": s})
+    for s in DEFAULT_WATCHLIST
+]
     ticker_map = {t["symbol"]: t for t in tickers}
 except Exception as e:
     st.error(f"Не удалось получить данные Binance: {e}")
