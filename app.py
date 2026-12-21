@@ -21,7 +21,21 @@ st.warning(
 
 @st.cache_data(ttl=30, show_spinner=False)
 def get_json(path, params=None):
-    response = requests.get(BASE + path, params=params or {}, timeout=15)
+    response = requests.get(
+        BASE + path,
+        params=params or {},
+        timeout=15,
+        headers={"User-Agent": "Mozilla/5.0"}
+    )
+
+    if response.status_code in (418, 429):
+        retry_after = response.headers.get("Retry-After", "not provided")
+        details = response.text[:300].replace("\n", " ")
+        raise RuntimeError(
+            f"Binance HTTP {response.status_code}; "
+            f"Retry-After={retry_after}; response={details}"
+        )
+
     response.raise_for_status()
     return response.json()
 
